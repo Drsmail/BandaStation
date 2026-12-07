@@ -120,7 +120,7 @@
 	selected_image_data = null
 	if(!image)
 		return
-	var/path = character_portrait_path(image)
+	var/path = character_portrait_path(image["uploader_ckey"], image["key"])
 	if(path && fexists(path))
 		selected_image_data = icon2base64(icon(file(path)))
 
@@ -162,43 +162,35 @@
 	busy = FALSE
 	set_status(success ? "Сохранено для слота [character_slot]. Изменение применяется при следующем создании персонажа." : "Не удалось сохранить выбор.", !success)
 
-GLOBAL_LIST_EMPTY(character_portrait_moderation_locks)
-
 /datum/character_portrait_panel/proc/moderate_selected(decision)
 	var/list/image = selected_image()
 	if(!image || image["status"] != "pending" || !check_rights_for(owner, R_ADMIN))
 		return
 	var/image_id = image["key"]
-	if(GLOB.character_portrait_moderation_locks[image_id])
-		set_status("Это изображение уже проверяет другой модератор.", TRUE)
+	if(decision == "approved" && !fexists(character_portrait_path(image["uploader_ckey"], image_id)))
+		set_status("Файл портрета отсутствует. Проверьте хранилище.", TRUE)
 		return
-	GLOB.character_portrait_moderation_locks[image_id] = TRUE
-	var/reviewer_ckey = owner.ckey
 	var/reviewer_name = key_name(owner)
 	busy = TRUE
-	var/source_path = character_portrait_path(image)
-	var/list/destination = image.Copy()
-	destination["status"] = decision
-	var/destination_path = character_portrait_path(destination)
-	var/success = fexists(source_path) && !fexists(destination_path) && fcopy(source_path, destination_path)
+	var/datum/db_query/query = SSdbcore.NewQuery(
+		"UPDATE [format_table_name("character_portraits")] SET status = :status, reviewer_ckey = :reviewer, reviewed_at = NOW() WHERE id = :id AND status = 'pending'",
+		list("status" = decision, "reviewer" = owner.ckey, "id" = image_id),
+	)
+	var/executed = query?.Execute()
+	var/success = executed && query.affected == 1
+	qdel(query)
 	if(success)
-		var/datum/db_query/query = SSdbcore.NewQuery(
-			"UPDATE [format_table_name("character_portraits")] SET status = :status, reviewer_ckey = :reviewer, reviewed_at = NOW() WHERE id = :id AND status = 'pending'",
-			list("status" = decision, "reviewer" = reviewer_ckey, "id" = image_id),
-		)
-		success = query?.Execute() && query.affected == 1
-		qdel(query)
-		if(success)
-			fdel(source_path)
-			log_admin("[reviewer_name] [decision] character portrait [image_id] of [image["uploader_ckey"]].")
-		else
-			fdel(destination_path)
-	GLOB.character_portrait_moderation_locks -= image_id
+		log_admin("[reviewer_name] [decision] character portrait [image_id] of [image["uploader_ckey"]].")
 	if(QDELETED(src))
 		return
 	busy = FALSE
 	refresh_images()
-	set_status(success ? "Решение сохранено." : "Не удалось сохранить решение. Обновите список.", !success)
+	if(QDELETED(src) || list_state != "loaded")
+		return
+	if(!executed)
+		set_status("База данных не подтвердила решение. Проверьте статус портрета.", TRUE)
+		return
+	set_status(success ? "Решение сохранено." : "Портрет больше не ожидает проверки.", !success)
 
 /datum/admins
 	var/datum/character_portrait_panel/portrait_moderation_panel

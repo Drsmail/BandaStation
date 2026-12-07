@@ -1,9 +1,6 @@
 /// Metadata is stored in SQL; PNG bytes remain in the persistent data directory.
-/proc/character_portrait_path(list/image)
-	var/directory = image["status"] == "rejected" ? "deny" : image["status"]
-	if(!(directory in list("pending", "approved", "deny")))
-		return null
-	return "data/character_portraits/[image["uploader_ckey"]]/[directory]/[image["key"]].png"
+/proc/character_portrait_path(owner_ckey, image_id)
+	return "data/character_portraits/[owner_ckey]/[image_id].png"
 
 /proc/character_portrait_images(owner_ckey)
 	if(!SSdbcore.IsConnected())
@@ -21,12 +18,17 @@
 	qdel(query)
 	return images
 
-/proc/character_portrait_record(image_id, owner_ckey, filename, width, height)
+/proc/character_portrait_record(image_id, owner_ckey, filename, width, height, pending_limit)
 	var/datum/db_query/query = SSdbcore.NewQuery(
-		"INSERT INTO [format_table_name("character_portraits")] (id, uploader_ckey, filename, width, height) VALUES (:id, :owner, :filename, :width, :height)",
-		list("id" = image_id, "owner" = owner_ckey, "filename" = filename, "width" = width, "height" = height),
+		{"INSERT INTO [format_table_name("character_portraits")] (id, uploader_ckey, filename, width, height)
+			SELECT :id, :owner, :filename, :width, :height FROM (
+				SELECT COUNT(*) AS pending_count FROM [format_table_name("character_portraits")]
+				WHERE uploader_ckey = :owner AND status = 'pending'
+			) AS uploads WHERE pending_count < :pending_limit"},
+		list("id" = image_id, "owner" = owner_ckey, "filename" = filename, "width" = width, "height" = height, "pending_limit" = pending_limit),
 	)
-	. = query?.Execute()
+	if(query?.Execute())
+		. = query.affected
 	qdel(query)
 
 /// Resolve an owned and approved selection; never accept a path from the client.
@@ -38,5 +40,5 @@
 		list("owner" = owner_ckey, "slot" = slot, "id" = portrait_id),
 	)
 	if(query?.Execute() && query.NextRow())
-		. = "data/character_portraits/[owner_ckey]/approved/[query.item[1]].png"
+		. = character_portrait_path(owner_ckey, query.item[1])
 	qdel(query)

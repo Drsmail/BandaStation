@@ -72,17 +72,13 @@
 	if(!uploaded_file || QDELETED(owner) || user.client != owner)
 		finish_upload("Загрузка отменена.")
 		return
-	var/pending_directory = "[CHARACTER_PORTRAIT_DIRECTORY]/[owner_ckey]/pending/"
-	if(length(flist(pending_directory)) >= CHARACTER_PORTRAIT_PENDING_LIMIT)
-		finish_upload("У вас уже 10 изображений в ожидании проверки.")
-		return
 	// The client supplies bytes only: both the ckey and filename are server controlled.
 	var/image_id = rustg_generate_uuid_v4()
 	var/original_filename = replacetext("[uploaded_file]", "\\", "/")
 	var/list/filename_parts = splittext(original_filename, "/")
 	original_filename = copytext_char(filename_parts[length(filename_parts)], 1, 256)
 	var/input_path = "[CHARACTER_PORTRAIT_DIRECTORY]/[owner_ckey]/uploads/[image_id].upload"
-	var/output_path = "[pending_directory][image_id].png"
+	var/output_path = character_portrait_path(owner_ckey, image_id)
 	if(!fcopy(uploaded_file, input_path))
 		finish_upload("Не удалось сохранить загруженный файл.")
 		return
@@ -124,10 +120,22 @@
 		if(!QDELETED(src))
 			finish_upload("Не удалось обработать изображение. Проверьте формат и размер файла (до 10 МиБ и 24 миллионов пикселей).")
 		return
-	if(!character_portrait_record(image_id, owner_ckey, original_filename, result["width"], result["height"]))
+	if(!fexists(output_path))
+		log_game("Character portrait processor reported success without PNG: [output_path]")
+		if(!QDELETED(src))
+			finish_upload("Обработчик не сохранил портрет.")
+		return
+	var/inserted = character_portrait_record(image_id, owner_ckey, original_filename, result["width"], result["height"], CHARACTER_PORTRAIT_PENDING_LIMIT)
+	if(isnull(inserted))
+		// A lost SQL response can follow a committed INSERT. Keep its PNG for reconciliation.
+		log_game("Character portrait INSERT unconfirmed for [owner_ckey]: [output_path]")
+		if(!QDELETED(src))
+			finish_upload("База данных не подтвердила загрузку. Проверьте список портретов после восстановления связи.")
+		return
+	if(!inserted)
 		fdel(output_path)
 		if(!QDELETED(src))
-			finish_upload("Не удалось записать портрет в БД. Изображение удалено; повторите загрузку позже.")
+			finish_upload("У вас уже 10 изображений в ожидании проверки.")
 		return
 	log_game("Character portrait uploaded by [owner_ckey]: [output_path] ([result["width"]]x[result["height"]])")
 	if(!QDELETED(src))
