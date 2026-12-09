@@ -1,2 +1,7 @@
 #include "modpacks/_modpack.dm"
 #include "modpacks/subsystem.dm"
+
+#if defined(UNIT_TESTS) || defined(SPACEMAN_DMM)
+#include "unit_tests/defines.dm"
+#include "modpacks/tests/modpack_system.dm"
+#endif

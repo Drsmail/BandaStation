@@ -96,3 +96,6 @@
 #include "weapon/_weapon.dme"
 #include "world_topics/_world_topics.dme"
 // --- MODULES END --- //
+
+// Must stay last: undefines unit test macros restored by `_platform/unit_tests/defines.dm`.
+#include "_platform/unit_tests/undefs.dm"
