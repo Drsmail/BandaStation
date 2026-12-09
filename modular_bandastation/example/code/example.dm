@@ -1,2 +1,2 @@
 /turf/closed/wall/example
-	name = "Example wall"
+	name = EXAMPLE_WALL_NAME
