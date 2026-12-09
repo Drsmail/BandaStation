@@ -1,4 +1,4 @@
-#include "_teslarework.dm"
+#include "_tesla_rework.dm"
 #include "code/tesla_ball.dm"
 // BEGIN_INTERNALS
 // END_INTERNALS

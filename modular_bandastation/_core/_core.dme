@@ -1,0 +1,14 @@
+#include "defines/atom_hud.dm"
+#include "defines/keybindings.dm"
+#include "defines/misc.dm"
+#include "defines/roles.dm"
+#include "defines/signals_item.dm"
+#include "defines/signals_mob_living.dm"
+#include "defines/spans.dm"
+
+#include "singletons/_defines.dm"
+#include "singletons/singletons.dm"
+#include "singletons/repository.dm"
+
+#include "signals/signals_item.dm"
+#include "signals/signals_mob_living.dm"

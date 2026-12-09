@@ -3,3 +3,4 @@
 #include "code/squish.dm"
 #include "code/stickers.dm"
 #include "code/tutorial_disable.dm"
+#include "code/roundstart_logout_report.dm"

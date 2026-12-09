@@ -1,12 +1,7 @@
-#include "_modpack.dm"
-#include "_modpacks.dm"
+#include "_platform/_platform.dme"
+#include "_core/_core.dme"
 
 // --- MODULES START --- //
-#include "_defines220/_defines220.dme"
-#include "_helpers220/_helpers220.dme"
-#include "_signals220/_signals220.dme"
-#include "_singletons/_singletons.dme"
-#include "~components/_components.dme"
 #include "admin/_admin.dme"
 #include "aesthetics/_aesthetics.dme"
 #include "aesthetics_sounds/_aesthetics_sounds.dme"
@@ -37,6 +32,7 @@
 #include "customization/_customization.dme"
 #include "cyrillic_fixes/_cyrillic_fixes.dme"
 #include "database220/_database220.dme"
+#include "datums/_datums.dme"
 #include "discord/_discord.dme"
 #include "domains/_domains.dme"
 #include "dynamic/_dynamic.dme"
@@ -58,8 +54,9 @@
 #include "loadout/_loadout.dme"
 #include "mapping/_mapping.dme"
 #include "martial_arts/_martial_arts.dme"
+// tts before medical: medical uses TTS_OVERRIDE_GENDER from tts
+#include "tts/_tts.dme"
 #include "medical/_medical.dme"
-#include "datums/_datums.dme"
 #include "metaserver/_metaserver.dme"
 #include "minesweeper/_minesweeper.dme"
 #include "mobs/_mobs.dme"
@@ -74,6 +71,7 @@
 #include "paperwork/_paperwork.dme"
 #include "pixel_shift/_pixel_shift.dme"
 #include "preferences/_preferences.dme"
+#include "prime_only/_prime_only.dme"
 #include "quirks/_quirks.dme"
 #include "revolution_overhaul/_revolution_overhaul.dme"
 #include "roundstart_roster/_roundstart_roster.dme"
@@ -87,23 +85,14 @@
 #include "speech_filter/_speech_filter.dme"
 #include "ssd_indicator/_ssd_indicator.dme"
 #include "status_effects/_status_effects.dme"
-#include "tesla_rework/_teslarework.dme"
+#include "tesla_rework/_tesla_rework.dme"
 #include "tgui_who/_tgui_who.dme"
 #include "ticket_manager/_ticket_manager.dme"
 #include "title_screen/_title_screen.dme"
 #include "translations/_translations.dme"
-#include "tts/_tts.dme"
 #include "turfs/_turfs.dme"
 #include "uplink_items/_uplink_items.dme"
 #include "vampire/_vampire.dme"
 #include "weapon/_weapon.dme"
 #include "world_topics/_world_topics.dme"
 // --- MODULES END --- //
-
-// --- PRIME --- //
-// #define DISABLE_PRIME_MODPACKS
-// Чтобы отлючить модпаки прайма, нужно раскоментить строку "#define DISABLE_PRIME_MODPACKS" выше.
-// Модпаки включены по умолчанию для запуска всех тестов и для этого кода тоже.
-#ifndef DISABLE_PRIME_MODPACKS
-#include "prime_only/_prime_only.dme"
-#endif

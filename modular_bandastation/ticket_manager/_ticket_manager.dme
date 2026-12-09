@@ -1,6 +1,7 @@
 #include "_ticket_manager.dm"
 
 #include "code/__DEFINES/_defines.dm"
+#include "code/helpers.dm"
 #include "code/client.dm"
 #include "code/help_ui_handler/help_ui_handler.dm"
 #include "code/help_ticket/ahelp_keywords.dm"
