@@ -68,8 +68,8 @@ BandaStation is a downstream fork of `tgstation/tgstation` (Space Station 13) fo
 
 **Fork conventions observed in the code:**
 
-- Edits inside upstream files carry markers: `// BANDASTATION EDIT|ADDITION|REMOVAL - <reason>` on one line, or `... START` / `... END` blocks (over a thousand in `code/`). They keep upstream merges resolvable.
-- A modpack is `modular_bandastation/<name>/` with `_<name>.dm` (a `/datum/modpack/<name>` with name, desc, author) and `_<name>.dme` (its includes); `modular_bandastation/modular_bandastation.dme` includes every modpack. A new `.dm` file is compiled only when it is included there.
+- Edits inside upstream files carry markers: `// BANDASTATION EDIT|ADDITION|REMOVAL - <reason>` on one line, or `... START` / `... END` blocks (over a thousand in `code/`). They keep upstream merges resolvable. Blocks already guarded by `#ifndef DISABLE_MODPACK_<ID> ... #endif` do not need extra `// BANDASTATION ...` markers.
+- A modpack is `modular_bandastation/<name>/` with `_<name>.dm` (a `/datum/modpack/<name>` with name, desc, author) and `_<name>.dme` (its includes); `modular_bandastation/modular_bandastation.dme` is auto-generated via `python3 -m tools.modpacks.modpack_tool generate`. A new `.dm` file is compiled only when it is included in its modpack's `_<name>.dme`.
 - Modpacks contain both new types and overrides of upstream types (e.g. `/datum/objective/Destroy()` in `modular_bandastation/code/file.dm`). Neither placement is a violation by itself; it follows the neighbors of the touched feature and the upstream-merge cost.
 - Fork code uses both `GetComponent()` and signals. Neither is mandatory; the choice follows ownership and coupling.
 - Item name translations: one `.toml` fragment per name in `modular_bandastation/translations/public/ru_names/`. `ru_names.toml` is generated and never edited by hand.
@@ -90,7 +90,7 @@ BandaStation is a downstream fork of `tgstation/tgstation` (Space Station 13) fo
 
 - Review is read-only: no edits, commits, pushes, GitHub comments, or PR changes.
 - Implementation edits only the working tree. Commit, push, PR, or deploy happen only on explicit request. The user's uncommitted edits are never overwritten.
-- Generated files (`ru_names.toml`, built tgui bundles) are never edited by hand.
+- Generated files (`ru_names.toml`, `modular_bandastation/modular_bandastation.dme`, built tgui bundles) are never edited by hand.
 
 ---
 
@@ -101,7 +101,7 @@ These rules hold for code being written and for code being reviewed. Each one st
 ### Diff scope
 
 - The diff does what the PR states and nothing else; unrelated changes are flagged.
-- A new `.dm` file is included in a `.dme` (the modpack's `_<name>.dme` or `modular_bandastation/modular_bandastation.dme`); an unincluded file does not compile. CI's ticked-file check does not cover `modular_bandastation/`, so this rule is the only defense there.
+- A new `.dm` file is included in its modpack's `_<name>.dme` (`modular_bandastation/modular_bandastation.dme` is auto-generated). `tools/modpacks/modpack_tool.py validate` enforces ticked files for `_platform/`, `_core/`, and `can_disable = TRUE` modpacks, plus `#if defined(UNIT_TESTS) || defined(SPACEMAN_DMM)` guards for `tests/`; legacy non-disableable modpacks still need manual review for forgotten includes.
 
 ### Lifecycle and GC
 
@@ -114,7 +114,7 @@ These rules hold for code being written and for code being reviewed. Each one st
 - Signal handlers start with `SIGNAL_HANDLER` and do not sleep; proc references use `PROC_REF`, `TYPE_PROC_REF`, `GLOBAL_PROC_REF`.
 - A signal is registered once per source; `override = TRUE` comes with a comment explaining why. Registrations are released when one side outlives the other, unless framework cleanup already does it.
 - A new signal on a root-level proc comes with `SHOULD_CALL_PARENT(TRUE)`; overrides of signal-emitting procs keep the parent call.
-- An existing `COMSIG_*` is reused before a new one is defined; the search covers `code/__DEFINES/` and the fork defines in `modular_bandastation/_defines220/` and `modular_bandastation/_signals220/`.
+- An existing `COMSIG_*` is reused before a new one is defined; the search covers `code/__DEFINES/` and the fork defines in `modular_bandastation/_core/defines/` and `modular_bandastation/_core/signals/`.
 
 ### Async and TOCTOU
 
