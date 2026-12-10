@@ -113,6 +113,14 @@ jobs:
         background: true
         run: tools/bootstrap/python -m tools.icon_cutter.check
 
+      - name: Check modpacks DME, structure and tooling tests
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          tools/bootstrap/python -m tools.modpacks.modpack_tool generate --check
+          tools/bootstrap/python -m tools.modpacks.modpack_tool validate
+          tools/bootstrap/python -m unittest discover -s tools/modpacks
+
       - name: Check file directories
         if: ${{ !cancelled() }}
         background: true

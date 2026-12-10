@@ -2,3 +2,5 @@
 	name = "Prime Only"
 	desc = "Все изменения которые применяются только на Прайме."
 	author = "gaxeer"
+	dependencies = list(/datum/modpack/tts)
+	can_disable = TRUE
