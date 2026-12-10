@@ -26,6 +26,11 @@ jobs:
     needs: start_gate
     uses: ./.github/workflows/run_linters.yml
 
+  check_modpack_disable:
+    name: Check Modpack Disable
+    needs: start_gate
+    uses: ./.github/workflows/check_modpack_disable.yml
+
   collect_data:
     name: Collect Data
     needs: start_gate
@@ -74,6 +79,7 @@ jobs:
     name: Completion Gate
     needs:
       [
+        check_modpack_disable,
         compare_screenshots,
         compile_all_maps,
         run_all_tests,

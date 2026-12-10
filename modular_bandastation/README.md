@@ -36,11 +36,6 @@
 - `can_disable` и `dependencies` должны задаваться без директив препроцессора (`#ifdef` и т.п.).
 - Для `_platform/` (кроме `unit_tests/undefs.dm`), `_core/` и всех модпаков с `can_disable = TRUE` действует ticked-file enforcement: каждый `.dm` файл папки обязан быть подключён в её `.dme`.
 
-## Отключение модпаков и правки в `code/`
-
-- Отключаемый модпак `<id>` (`can_disable = TRUE`) выключается на этапе компиляции флагом `-DDISABLE_MODPACK_<ID>`.
-- Если код в `code/` оборачивается в `#ifndef DISABLE_MODPACK_<ID> ... #endif`, дополнительные комментарии-метки `// BANDASTATION ...` вокруг этого блока не нужны — сам флаг уже однозначно маркирует форковую правку.
-
 ## Модульные юнит-тесты
 
 - Новые юнит-тесты для кода форка размещаются в `tests/` соответствующего модпака (а не в `code/modules/unit_tests/`).
@@ -51,6 +46,25 @@
 #include "tests/my_test.dm"
 #endif
 ```
+
+## Интеграция с `code/` и сборка с отключением
+
+- В приоритете интеграция модпака с апстримным `code/` через сигналы (`COMSIG_*`), а не через условную компиляцию.
+- Как fallback допускается только строго аддитивный гард `#ifndef DISABLE_MODPACK_<ID>` (для модпаков с `can_disable = TRUE`) — без `#else`, `#elif`, `#ifdef`, составных `#if`, `#define`/`#undef` и без вложенных блоков `DISABLE_MODPACK_*`.
+- Дополнительные комментарии-метки `// BANDASTATION ...` вокруг блока `#ifndef DISABLE_MODPACK_<ID> ... #endif` не нужны — сам флаг уже однозначно маркирует форковую правку.
+- Упоминание `DISABLE_MODPACK_*` в `tgstation.dme` запрещено; проверять соблюдение правил локально можно командой:
+
+```bash
+python3 -m tools.modpacks.modpack_tool check-flags
+```
+
+- Локальная проверка сборки с отключённым модпаком выполняется через флаг компилятора без правок `tgstation.dme` (при наличии зависимых модпаков передайте флаги для всего замыкания):
+
+```bat
+tools/build/build.bat dm -DDISABLE_MODPACK_<ID>
+```
+
+- В CI workflow **Check Modpack Disable** автоматически находит затронутые в PR модпаки с `can_disable = TRUE` (по правкам в `modular_bandastation/<id>/` и по `DISABLE_MODPACK_<ID>` в `code/`) и компилирует билд с отключением каждого такого модпака вместе со всеми его зависимыми.
 
 ## Команды
 
@@ -65,5 +79,6 @@ python3 -m tools.modpacks.modpack_tool generate
 ```bash
 python3 -m tools.modpacks.modpack_tool generate --check
 python3 -m tools.modpacks.modpack_tool validate
+python3 -m tools.modpacks.modpack_tool check-flags
 python3 -m unittest discover -s tools/modpacks
 ```
