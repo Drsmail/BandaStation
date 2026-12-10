@@ -7,8 +7,10 @@ from collections import deque
 from dataclasses import dataclass
 import difflib
 import heapq
+import json
 from pathlib import Path, PurePosixPath
 import re
+import subprocess
 import sys
 
 SPECIAL_DIRS = frozenset({"_platform", "_core"})
@@ -23,6 +25,8 @@ INCLUDE_RE = re.compile(r'^[ \t]*#include[ \t]+"([^"]+)"')
 IF_START_RE = re.compile(r"^[ \t]*#if(?:def|ndef)?\b")
 ELIF_ELSE_RE = re.compile(r"^[ \t]*#(?:elif|else)\b")
 ENDIF_RE = re.compile(r"^[ \t]*#endif\b")
+DISABLE_FLAG_RE = re.compile(r"\bDISABLE_MODPACK_([A-Z][A-Z0-9_]*)\b")
+STRICT_IFNDEF_RE = re.compile(r"^[ \t]*#ifndef[ \t]+DISABLE_MODPACK_([A-Z][A-Z0-9_]*)[ \t]*$")
 UNIT_TEST_GUARD_RE = re.compile(
     r"^[ \t]*#if[ \t]+(?:defined\([ \t]*UNIT_TESTS[ \t]*\)[ \t]*\|\|[ \t]*defined\([ \t]*SPACEMAN_DMM[ \t]*\)"
     r"|defined\([ \t]*SPACEMAN_DMM[ \t]*\)[ \t]*\|\|[ \t]*defined\([ \t]*UNIT_TESTS[ \t]*\))[ \t]*$"
@@ -285,14 +289,151 @@ def validate_repo(root: Path) -> list[str]:
     return errors
 
 
+def _iter_logical_lines(text: str):
+    lines = text.split("\n")
+    i, n = 0, len(lines)
+    while i < n:
+        start = i + 1
+        parts = [lines[i]]
+        while parts[-1].rstrip(" \t").endswith("\\") and i + 1 < n:
+            parts[-1] = parts[-1].rstrip(" \t")[:-1]
+            i += 1
+            parts.append(lines[i])
+        yield start, "".join(parts)
+        i += 1
+
+
+def _code_flag_candidates(root: Path) -> list[Path]:
+    code_dir = root / "code"
+    if not code_dir.is_dir():
+        return []
+    if (root / ".git").exists():
+        proc = subprocess.run(
+            ["git", "grep", "-l", "-I", "--untracked", "--fixed-strings", "DISABLE_MODPACK_", "--", "code/"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        if proc.returncode == 0:
+            return sorted(root / rel for rel in proc.stdout.splitlines() if rel and Path(rel).suffix in (".dm", ".dme"))
+        if proc.returncode == 1:
+            return []
+    candidates: list[Path] = []
+    for pattern in ("*.dm", "*.dme"):
+        for path in sorted(code_dir.rglob(pattern)):
+            if "DISABLE_MODPACK_" in path.read_text(encoding="utf-8", errors="replace"):
+                candidates.append(path)
+    return candidates
+
+
+def check_code_flags(root: Path) -> list[str]:
+    """Validate DISABLE_MODPACK_* usage in tgstation.dme and code/."""
+    try:
+        graph = load_graph(root)
+    except ModpackError as exc:
+        return exc.errors
+
+    errors: list[str] = []
+    tg_dme = root / "tgstation.dme"
+    if tg_dme.is_file():
+        cleaned = strip_dm_comments(tg_dme.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n"))
+        for lineno, line in _iter_logical_lines(cleaned):
+            if "DISABLE_MODPACK_" in line:
+                errors.append(f"{tg_dme}:{lineno}: DISABLE_MODPACK_* is forbidden in tgstation.dme")
+
+    for path in _code_flag_candidates(root):
+        cleaned = strip_dm_comments(path.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n"))
+        stack: list[tuple[str | None, int]] = []
+        for lineno, line in _iter_logical_lines(cleaned):
+            if "DISABLE_MODPACK_" in line:
+                if m := STRICT_IFNDEF_RE.match(line):
+                    mod_id = m.group(1).lower()
+                    if any(mid is not None for mid, _ in stack):
+                        errors.append(f"{path}:{lineno}: nested DISABLE_MODPACK_* block is forbidden")
+                    if mod_id not in graph.modpacks:
+                        errors.append(f"{path}:{lineno}: unknown modpack '{mod_id}' in DISABLE_MODPACK_{m.group(1)}")
+                    elif not graph.modpacks[mod_id].can_disable:
+                        errors.append(f"{path}:{lineno}: modpack '{mod_id}' has can_disable = FALSE")
+                    stack.append((mod_id, lineno))
+                else:
+                    errors.append(f"{path}:{lineno}: only strict '#ifndef DISABLE_MODPACK_<ID>' is allowed in code/")
+                    if IF_START_RE.match(line):
+                        stack.append((None, lineno))
+                    elif ELIF_ELSE_RE.match(line) and stack and stack[-1][0] is not None:
+                        errors.append(f"{path}:{lineno}: #else/#elif is forbidden in DISABLE_MODPACK_{stack[-1][0].upper()} block")
+                    elif ENDIF_RE.match(line) and stack:
+                        stack.pop()
+            elif IF_START_RE.match(line):
+                stack.append((None, lineno))
+            elif ELIF_ELSE_RE.match(line):
+                if stack and stack[-1][0] is not None:
+                    errors.append(f"{path}:{lineno}: #else/#elif is forbidden in DISABLE_MODPACK_{stack[-1][0].upper()} block")
+            elif ENDIF_RE.match(line) and stack:
+                stack.pop()
+        for mid, start_line in stack:
+            if mid is not None:
+                errors.append(f"{path}:{start_line}: unclosed #ifndef DISABLE_MODPACK_{mid.upper()} block")
+    return errors
+
+
+def detect_disable_targets(root: Path, base: str, head: str) -> dict[str, object]:
+    """Detect affected can_disable modpacks between git refs base and head."""
+    graph = load_graph(root)
+    mb = subprocess.run(["git", "merge-base", base, head], cwd=root, capture_output=True, text=True)
+    diff_range = [f"{base}...{head}"] if mb.returncode == 0 else [base, head]
+
+    def _git_diff(opts: list[str], pathspec: str) -> str:
+        proc = subprocess.run(
+            ["git", "diff", *opts, *diff_range, "--", pathspec],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        if proc.returncode != 0:
+            raise ModpackError([f"git diff failed: {proc.stderr.strip()}"])
+        return proc.stdout
+
+    affected: set[str] = set()
+    for rel in _git_diff(["-z", "--name-only"], "modular_bandastation/").split("\0"):
+        parts = PurePosixPath(rel).parts
+        if len(parts) >= 2 and parts[0] == "modular_bandastation":
+            mid = parts[1]
+            if mid in graph.modpacks and graph.modpacks[mid].can_disable:
+                affected.add(mid)
+
+    for line in _git_diff(["-U0"], "code/").splitlines():
+        if not line.startswith(("+", "-")) or line.startswith(("+++", "---")):
+            continue
+        cleaned = strip_dm_comments(line[1:])
+        for raw_id in DISABLE_FLAG_RE.findall(cleaned):
+            mid = raw_id.lower()
+            if mid in graph.modpacks and graph.modpacks[mid].can_disable:
+                affected.add(mid)
+
+    targets = []
+    for mid in sorted(affected):
+        closure = sorted(disable_closure(graph, mid))
+        flags = " ".join(f"-DDISABLE_MODPACK_{m.upper()}" for m in closure)
+        targets.append({"modpack": mid, "disabled_modpacks": closure, "flags": flags})
+    return {"has_targets": bool(targets), "targets": targets}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Modpack manifest validator and DME generator.")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("generate", "validate"):
+    for name in ("generate", "validate", "check-flags", "detect-disable"):
         p = sub.add_parser(name)
         p.add_argument("--root", type=Path, default=Path.cwd())
         if name == "generate":
             p.add_argument("--check", action="store_true")
+        elif name == "detect-disable":
+            p.add_argument("--base", required=True)
+            p.add_argument("--head", required=True)
+            p.add_argument("--github-output", type=Path, default=None)
     args = parser.parse_args(argv)
     root: Path = args.root.resolve()
 
@@ -315,6 +456,26 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         with dme_path.open("w", encoding="utf-8", newline="\n") as fh:
             fh.write(expected)
+        return 0
+
+    if args.command == "check-flags":
+        if errors := check_code_flags(root):
+            print("\n".join(errors), file=sys.stderr)
+            return 1
+        return 0
+
+    if args.command == "detect-disable":
+        try:
+            result = detect_disable_targets(root, args.base, args.head)
+        except ModpackError as exc:
+            print("\n".join(exc.errors), file=sys.stderr)
+            return 1
+        print(json.dumps(result))
+        if args.github_output is not None:
+            matrix = json.dumps({"include": result["targets"]}, separators=(",", ":"))
+            with args.github_output.open("a", encoding="utf-8", newline="\n") as fh:
+                fh.write(f"has_targets={'true' if result['has_targets'] else 'false'}\n")
+                fh.write(f"matrix={matrix}\n")
         return 0
 
     if errors := validate_repo(root):

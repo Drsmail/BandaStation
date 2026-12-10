@@ -121,6 +121,11 @@ jobs:
           tools/bootstrap/python -m tools.modpacks.modpack_tool validate
           tools/bootstrap/python -m unittest discover -s tools/modpacks
 
+      - name: Check code modpack flags
+        if: ${{ !cancelled() && !(github.event_name == 'pull_request' && (github.head_ref == 'merge-upstream' || github.head_ref == 'merge_upstream')) }}
+        background: true
+        run: tools/bootstrap/python -m tools.modpacks.modpack_tool check-flags
+
       - name: Check file directories
         if: ${{ !cancelled() }}
         background: true

@@ -1,0 +1,81 @@
+name: Check Modpack Disable
+
+on:
+  workflow_call:
+
+jobs:
+  detect:
+    name: Detect Affected Modpacks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      has_targets: ${{ steps.detect.outputs.has_targets }}
+      matrix: ${{ steps.detect.outputs.matrix }}
+
+    steps:
+      - name: Resolve base SHA
+        id: base
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          MG_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+        run: |
+          BASE_SHA=""
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$HEAD_REF" != "merge-upstream" ] && [ "$HEAD_REF" != "merge_upstream" ]; then
+            BASE_SHA="$PR_BASE_SHA"
+          elif [ "$EVENT_NAME" = "merge_group" ]; then
+            BASE_SHA="$MG_BASE_SHA"
+          fi
+          echo "sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: steps.base.outputs.sha != ''
+
+      - name: Detect disable targets
+        id: detect
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+        run: |
+          if [ -z "$BASE_SHA" ]; then
+            echo "has_targets=false" >> "$GITHUB_OUTPUT"
+            echo 'matrix={"include":[]}' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          fi
+          python3 -m tools.modpacks.modpack_tool detect-disable \
+            --base "$BASE_SHA" \
+            --head HEAD \
+            --github-output "$GITHUB_OUTPUT"
+
+  compile_disabled:
+    name: Compile without ${{ matrix.modpack }}
+    needs: detect
+    if: needs.detect.outputs.has_targets == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.detect.outputs.matrix) }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure BYOND Version
+        uses: ./.github/actions/configure_byond_version
+
+      - parallel:
+        - name: Setup Bun
+          uses: ./.github/actions/setup_bun
+
+        - name: Restore or install BYOND
+          uses: ./.github/actions/restore_or_install_byond
+
+      - name: Compile with modpack disabled
+        env:
+          DISABLE_FLAGS: ${{ matrix.flags }}
+        run: |
+          source $HOME/BYOND/byond/bin/byondsetup
+          tools/build/build.sh --ci dm -DCIBUILDING -DANSICOLORS $DISABLE_FLAGS -Werror -ITG0001 -I"loop_checks"
