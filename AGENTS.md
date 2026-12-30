@@ -65,6 +65,7 @@ Here, `module_can_continue()` is defined in the modpack.
 - Single line: `// BANDASTATION EDIT - <reason>`
 - Block: matching `// BANDASTATION EDIT START - <reason>` and `// BANDASTATION EDIT END - <reason>`
 - Use `ADDITION` or `REMOVAL` instead of `EDIT` where appropriate.
+- A block guarded by `#ifndef DISABLE_MODPACK_<ID>` needs no additional marker. Keep it additive and omit `#else`.
 
 **Rules for upstream edits:**
 - Preserve the upstream algorithm and extend only the relevant step. Do not copy the whole algorithm into a modpack, disable the original with an unconditional return or constant predicate, bypass a required parent by calling a more distant ancestor, or restructure upstream just to save hooks or shrink the diff cosmetically.

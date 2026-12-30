@@ -156,6 +156,22 @@ if $grep "href[\s='\"\\\\]*\?" "${code_files[@]}" ; then
 fi;
 
 section "common mistakes"
+# BANDASTATION ADDITION START - upstream integrations must not replace the original code
+part "modpack #else branches"
+if ! git grep -nE '^[[:space:]]*#(if|else|endif)' -- 'code/*.dm' | awk -F: '
+	$1 != file { file = $1; depth = 0 }
+	$3 ~ /^[[:space:]]*#if/ { guard[++depth] = ($3 ~ /DISABLE_MODPACK_/) }
+	$3 ~ /^[[:space:]]*#endif/ { depth-- }
+	$3 ~ /^[[:space:]]*#else/ && guard[depth] {
+		print $1 ":" $2 ": #else in a modpack guard"
+		failed = 1
+	}
+	END { exit failed }
+'; then
+	st=1
+fi
+# BANDASTATION ADDITION END
+
 part "global vars"
 if $grep '^/*var/' "${code_files[@]}"; then
 	echo
