@@ -1,3 +1,3 @@
-#include "_cult_overhaul.dm"
+#include "modpack.generated.dm"
 
 #include "code/cinematics.dm"

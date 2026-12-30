@@ -1,4 +1,4 @@
-#include "_ru_jobs.dm"
+#include "modpack.generated.dm"
 
 #include "code/ru_id_cards.dm"
 #include "code/ru_jobs.dm"

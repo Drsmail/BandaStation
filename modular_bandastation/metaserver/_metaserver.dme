@@ -1,4 +1,4 @@
-#include "_metaserver.dm"
+#include "modpack.generated.dm"
 
 #include "code/discord_link.dm"
 #include "code/interview.dm"

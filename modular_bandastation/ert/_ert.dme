@@ -1,4 +1,4 @@
-#include "_ert.dm"
+#include "modpack.generated.dm"
 
 #include "code/ert_manager.dm"
 #include "code/ert_outfits.dm"

@@ -1,4 +1,4 @@
-#include "_outfits.dm"
+#include "modpack.generated.dm"
 #include "code/blueshield.dm"
 #include "code/centcom.dm"
 #include "code/lawyer.dm"

@@ -1,0 +1,4 @@
+name = "Announcers"
+description = "Дополнительные оповещалки различных сообщениях (аля о шаттле прибытия и угрозах)."
+author = "PhantomRU"
+legacy = true

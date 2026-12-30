@@ -1,4 +1,4 @@
-#include "_nanomap.dm"
+#include "modpack.generated.dm"
 
 #include "code/camera_console.dm"
 #include "code/crew_monitor.dm"

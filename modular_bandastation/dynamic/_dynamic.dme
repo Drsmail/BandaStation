@@ -1,4 +1,4 @@
-#include "_dynamic.dm"
+#include "modpack.generated.dm"
 
 #include "code/antag_activity.dm"
 #include "code/config.dm"

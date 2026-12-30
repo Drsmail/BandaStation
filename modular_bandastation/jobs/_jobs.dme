@@ -1,4 +1,4 @@
-#include "_jobs.dm"
+#include "modpack.generated.dm"
 
 #include "code/defines/jobs.dm"
 #include "code/defines/preferences.dm"

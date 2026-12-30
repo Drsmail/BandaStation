@@ -1,4 +1,5 @@
-#include "_changelog.dm"
+#include "modpack.generated.dm"
+#include "code/changelog_modpack.dm"
 
 #include "code/changelog.dm"
 #include "code/changelog_item.dm"

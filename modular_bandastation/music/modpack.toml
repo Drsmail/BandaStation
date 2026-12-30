@@ -1,0 +1,4 @@
+name = "Music"
+description = "Расширение настроек midi-музыки."
+author = "dj-34, KageIIte"
+legacy = true

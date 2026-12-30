@@ -1,4 +1,4 @@
-#include "_loadout.dm"
+#include "modpack.generated.dm"
 
 #include "code/client.dm"
 #include "code/config.dm"

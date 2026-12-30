@@ -1,0 +1,4 @@
+name = "Поддержка кириллицы"
+description = "Добавляет поддержку кириллицы."
+author = "larentoun, Bizzonium"
+legacy = true

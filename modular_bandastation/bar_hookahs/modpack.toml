@@ -1,0 +1,4 @@
+name = "Bar Hookah"
+description = "Добавляет кальяны и угли к ним."
+author = "mcbalaam"
+legacy = true

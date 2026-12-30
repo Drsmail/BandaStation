@@ -1,0 +1,4 @@
+name = "Менеджер тикетов"
+description = "Интерфейс для управления админ/ментор тикетами."
+author = "Aylong"
+legacy = true

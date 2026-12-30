@@ -1,0 +1,4 @@
+name = "Счетчик патронов"
+description = "Добавляет счетчик патронов"
+author = "larentoun (modpack), Gandalf2k15 (original)"
+legacy = true

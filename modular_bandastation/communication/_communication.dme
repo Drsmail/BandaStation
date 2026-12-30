@@ -1,4 +1,4 @@
-#include "_communication.dm"
+#include "modpack.generated.dm"
 
 #include "code/_communication_defines.dm"
 #include "code/LOOC.dm"

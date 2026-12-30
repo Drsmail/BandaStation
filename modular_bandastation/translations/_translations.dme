@@ -1,6 +1,7 @@
 #include "code/defines.dm"
 
-#include "_translations.dm"
+#include "modpack.generated.dm"
+#include "code/translations_modpack.dm"
 
 #include "code/bodyparts.dm"
 #include "code/pronouns.dm"

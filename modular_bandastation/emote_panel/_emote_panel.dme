@@ -1,4 +1,4 @@
-#include "_emote_panel.dm"
+#include "modpack.generated.dm"
 
 #include "code/emote_verbs.dm"
 

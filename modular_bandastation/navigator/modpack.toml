@@ -1,0 +1,4 @@
+name = "Навигатор"
+description = "Приложение навигатора для портативных девайсов."
+author = "Aylong"
+legacy = true

@@ -1,0 +1,4 @@
+name = "Взлом шкафчиков"
+description = "Добавляет взлом шкафчиков."
+author = "dj-34, RV666; портировал osetrokarasek"
+legacy = true

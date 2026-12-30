@@ -28,6 +28,34 @@
 			"label": "Build All"
 		},
 		{
+			"label": "Build all navmaps",
+			"detail": "Generate every station navmap and save the files in build/navmaps.",
+			"type": "process",
+			"command": "tools/build/build.sh",
+			"windows": {
+				"command": ".\\tools\\build\\build.bat"
+			},
+			"args": ["navmap-bake"],
+			"options": {
+				"cwd": "${workspaceFolder}",
+				"env": {
+					"DM_EXE": "${config:dreammaker.byondPath}"
+				}
+			},
+			"problemMatcher": ["$dreammaker"],
+			"group": "build",
+			"runOptions": {
+				"instanceLimit": 1
+			},
+			"presentation": {
+				"reveal": "always",
+				"focus": false,
+				"panel": "dedicated",
+				"clear": true,
+				"close": false
+			}
+		},
+		{
 			"type": "process",
 			"command": "tools/build/build.sh",
 			"args": [
@@ -174,7 +202,16 @@
 			"label": "Build All (map testing)"
 		},
 		{
+			"label": "modpacks: generate",
+			"type": "shell",
+			"command": "python3",
+			"windows": { "command": "tools/bootstrap/python.bat" },
+			"args": ["tools/modpacks/generate.py"],
+			"problemMatcher": []
+		},
+		{
 			"type": "dreammaker",
+			"dependsOn": "modpacks: generate",
 			"dme": "tgstation.dme",
 			"problemMatcher": ["$dreammaker"],
 			"group": "build",
@@ -183,6 +220,7 @@
 		{
 			"command": "${command:dreammaker.reparse}",
 			"group": "build",
+			"dependsOn": "modpacks: generate",
 			"label": "dm: reparse"
 		},
 		{

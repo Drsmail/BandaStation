@@ -1,0 +1,4 @@
+name = "Metaserver"
+description = "Общая инфраструктура для серверов"
+author = "furior, larentoun"
+legacy = true

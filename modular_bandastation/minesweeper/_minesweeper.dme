@@ -1,3 +1,3 @@
-#include "_minesweeper.dm"
+#include "modpack.generated.dm"
 
 #include "code/minesweeper.dm"

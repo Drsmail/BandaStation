@@ -1,1 +1,1 @@
-#include "_quirks.dm"
+#include "modpack.generated.dm"

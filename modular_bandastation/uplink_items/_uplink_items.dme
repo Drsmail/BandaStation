@@ -1,4 +1,4 @@
-#include "_uplink_items.dm"
+#include "modpack.generated.dm"
 
 #include "code/nukeops.dm"
 #include "code/stealthy.dm"

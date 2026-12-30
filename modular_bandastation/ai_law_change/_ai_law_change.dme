@@ -1,4 +1,4 @@
-#include "_ai_law_change.dm"
+#include "modpack.generated.dm"
 
 #include "code/_defines.dm"
 

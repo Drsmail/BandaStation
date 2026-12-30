@@ -1,4 +1,4 @@
-#include "_antagonists.dm"
+#include "modpack.generated.dm"
 
 #include "code/ert.dm"
 #include "code/objective_replacement.dm"

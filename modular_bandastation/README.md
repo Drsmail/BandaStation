@@ -1,69 +1,52 @@
-# Modular BandaStation (`modular_bandastation/`)
+# Модпаки BandaStation
 
-Все форк-модули («модпаки») BandaStation живут в `modular_bandastation/`.
+## Как добавить модпак
 
-## Структура
+Создайте папку `modular_bandastation/my_modpack/`. Имя папки служит идентификатором и должно начинаться со строчной латинской буквы. Допускаются строчные латинские буквы, цифры и подчёркивания. В Git нужны два служебных файла.
 
-- `_platform/` — инфраструктура модпаков (`SSmodpacks`, `/datum/modpack`, обвязка для модульных юнит-тестов).
-- `_core/` — общие дефайны, сигналы и синглтоны форка, доступные всем модпакам.
-- `<id>/` — отдельный модпак. Имя директории `<id>` должно соответствовать `^[a-z][a-z0-9_]*$`.
-- `example/` — живой эталонный отключаемый модпак (`can_disable = TRUE`): демонстрирует сигналы, компоненты, локальные дефайны и модульные юнит-тесты. В прод-сборке выключается через `-DDISABLE_MODPACK_EXAMPLE` вместе с `-DDISABLE_MODPACK_PRIME_ONLY`.
-- `modular_bandastation.dme` — **автогенерируемый** файл подключения. Вручную не редактировать.
+В `modpack.toml` задайте уникальное имя для списка модификаций, описание и автора. Укажите только прямые зависимости по именам папок. Строку `dependencies` можно опустить.
 
-Директории без `.dm`/`.dme` файлов (например, чисто ресурсные вроде `emojis220/`) пропускаются генератором.
-
-## Контракт манифеста `_<id>.dm` и `_<id>.dme`
-
-Каждый модпак `<id>/` обязан содержать:
-
-1. `_<id>.dme` — список `#include` файлов модпака (обязательно включает `"_<id>.dm"`). Запрещены `../` и абсолютные пути.
-2. `_<id>.dm` — манифест с ровно одним объявлением `/datum/modpack/<id>`:
-
-```dm
-/datum/modpack/my_modpack
-	name = "My Modpack"
-	desc = "Краткое описание модпака."
-	author = "Author"
-	dependencies = list(/datum/modpack/other_modpack)
-	can_disable = TRUE
+```toml
+name = "My Modpack"
+description = "Описание модпака"
+author = "Author"
+dependencies = ["tts"]
 ```
 
-Что проверяет `tools/modpacks/modpack_tool.py` до компиляции (существование включённых файлов проверяет `dm.exe`, рантайм-целостность — `SSmodpacks`):
-
-- Тип манифеста обязан строго совпадать с именем папки: `/datum/modpack/<id>`.
-- `can_disable` — опционально, только `TRUE` или `FALSE` (по умолчанию `FALSE`). Неотключаемый модпак (`can_disable = FALSE`) не может зависеть от отключаемого (`can_disable = TRUE`).
-- `dependencies` — опционально, литерал `list(...)` (однострочный или многострочный) из путей `/datum/modpack/<dep>` без неизвестных зависимостей и циклов.
-- `can_disable` и `dependencies` должны задаваться без директив препроцессора (`#ifdef` и т.п.).
-- Для `_platform/` (кроме `unit_tests/undefs.dm`), `_core/` и всех модпаков с `can_disable = TRUE` действует ticked-file enforcement: каждый `.dm` файл папки обязан быть подключён в её `.dme`.
-
-## Отключение модпаков и правки в `code/`
-
-- Отключаемый модпак `<id>` (`can_disable = TRUE`) выключается на этапе компиляции флагом `-DDISABLE_MODPACK_<ID>`.
-- Если код в `code/` оборачивается в `#ifndef DISABLE_MODPACK_<ID> ... #endif`, дополнительные комментарии-метки `// BANDASTATION ...` вокруг этого блока не нужны — сам флаг уже однозначно маркирует форковую правку.
-
-## Модульные юнит-тесты
-
-- Новые юнит-тесты для кода форка размещаются в `tests/` соответствующего модпака (а не в `code/modules/unit_tests/`).
-- Каждый `.dm` файл внутри любой директории `tests/` обязан быть подключён в `.dme` своей папки строго внутри гарда:
+В `_my_modpack.dme` подключите сгенерированный дескриптор и свои файлы в нужном порядке. Для модпака с одними ресурсами достаточно первой строки. Структура каталогов произвольная. Тесты подключайте под условием, как в примере.
 
 ```dm
+#include "modpack.generated.dm"
+#include "colors.dm"
+
 #if defined(UNIT_TESTS) || defined(SPACEMAN_DMM)
-#include "tests/my_test.dm"
+#include "tests/colors.dm"
 #endif
 ```
 
-## Команды
+Зависимость от `tts` подключает весь пакет раньше вашего. Его файлы повторно подключать не нужно. Пример использования дефайна `TTS_OVERRIDE_GENDER` есть в `medical`. Пример компонента, сигнала и теста есть в `example`.
 
-Перегенерация `modular_bandastation/modular_bandastation.dme` после добавления/удаления модпака или изменения `dependencies`/`can_disable`:
+При необходимости переопределите `/datum/modpack/my_modpack/initialize()` в своём DM-файле. Доступны три фазы — `pre_initialize()`, `initialize()` и `post_initialize()`. Каждая проходит по всем модпакам перед началом следующей. При ошибке верните текст. Для доступа к экземпляру используйте `SSmodpacks.get_modpack(typepath)`.
 
-```bash
-python3 -m tools.modpacks.modpack_tool generate
+## Генерация и порядок
+
+CBT создаёт файлы перед сборкой игры, тестов и навигационных карт, а также на этапе TGS PreCompile. В CI генерация запускается и перед линтерами, и перед построением отчёта о покрытии. Перед прямым запуском Dream Maker или DreamChecker на чистой копии и после изменения манифестов выполните из корня проекта одну из команд.
+
+```sh
+python3 tools/modpacks/generate.py  # Python 3.11+
+tools/bootstrap/python.bat tools/modpacks/generate.py  # Windows
 ```
 
-Проверки (выполняются в CI):
+В VS Code есть задача `modpacks: generate`. Не редактируйте и не коммитьте `modpack_flags.dme`, `modular_bandastation.dme` и `<id>/modpack.generated.dm`.
 
-```bash
-python3 -m tools.modpacks.modpack_tool generate --check
-python3 -m tools.modpacks.modpack_tool validate
-python3 -m unittest discover -s tools/modpacks
+- Генератор находит пакеты по `*/modpack.toml`. Без манифеста каталог не участвует в сборке. Python читает TOML, проверяет зависимости, сообщает о пропущенных ссылках, повторах и циклах. Содержимое игровых DM и локальных DME он не разбирает.
+- Сначала подключаются `_platform` и `_core`. Затем на каждом шаге выбирается первый по алфавиту доступный пакет. Например, после `tts` становятся доступны `medical` и `prime_only`.
+- `SSmodpacks` находит скомпилированные конкретные подтипы `/datum/modpack`, проверяет имена и строит порядок инициализации по их `dependencies`. Среди готовых типов используется сортировка BYOND по путям типов.
+
+## Отключение
+
+```bat
+tools/build/build.bat dm -DDISABLE_MODPACK_EXAMPLE -DDISABLE_MODPACK_PRIME_ONLY
 ```
+
+Каждый флаг автоматически отключает также все зависящие пакеты до подключения `code/`. Пометка `legacy = true` обозначает старый пакет, для которого изолированная сборка не гарантирована. Она не влияет на граф и флаги. Автоматической матрицы отключения в CI пока нет.

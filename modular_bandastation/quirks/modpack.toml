@@ -1,0 +1,4 @@
+name = "Quirks"
+description = "Добавляет кастомные квирки (например для выбора в профиле персонажа)"
+author = "Undesired"
+legacy = true

@@ -1,0 +1,4 @@
+name = "ШтрафыPRO+"
+description = "Штрафы СБ и печать уведомлений с ПДА."
+author = "korneplukviktor-debug"
+legacy = true

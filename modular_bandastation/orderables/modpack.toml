@@ -1,0 +1,4 @@
+name = "Orderables"
+description = "Расширение списка заказываемых предметов."
+author = "dj-34"
+legacy = true

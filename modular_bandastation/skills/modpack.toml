@@ -1,0 +1,4 @@
+name = "skills"
+description = "used for abstract abilities and spells"
+author = "grombila"
+legacy = true
