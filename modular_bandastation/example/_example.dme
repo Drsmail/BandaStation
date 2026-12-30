@@ -1,3 +1,8 @@
 #include "_example.dm"
 
+#include "code/_defines.dm"
 #include "code/example.dm"
+
+#if defined(UNIT_TESTS) || defined(SPACEMAN_DMM)
+#include "tests/example_test.dm"
+#endif

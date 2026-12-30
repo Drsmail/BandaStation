@@ -2,3 +2,7 @@
 
 #include "code/fines_pro.dm"
 #include "code/fine_notice.dm"
+
+#if defined(UNIT_TESTS) || defined(SPACEMAN_DMM)
+#include "tests/fines_pro.dm"
+#endif

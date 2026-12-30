@@ -1,17 +1,24 @@
+/// Runtime description and initialization hooks.
 /datum/modpack
-	/// A string name for the modpack. Used for looking up other modpacks in init.
+	abstract_type = /datum/modpack
+	/// Unique human-readable name of the modpack. Shown in the modpacks list verb.
 	var/name
-	/// A string desc for the modpack. Can be used for modpack verb list as description.
+	/// Short description of the modpack. Shown in the modpacks list verb.
 	var/desc
-	/// A string with authors of this modpack.
+	/// Authors of the modpack.
 	var/author
+	/// Direct dependencies as typepaths.
+	var/list/dependencies = list()
 
+/// First init phase. Returns an error message on failure, null otherwise.
 /datum/modpack/proc/pre_initialize()
 	if(!name)
 		return "Modpack name is unset."
 
+/// Second init phase, runs after every modpack has passed `pre_initialize()`. Returns an error message on failure, null otherwise.
 /datum/modpack/proc/initialize()
 	return
 
+/// Third init phase, runs after every modpack has passed `initialize()`. Returns an error message on failure, null otherwise.
 /datum/modpack/proc/post_initialize()
 	return

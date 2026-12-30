@@ -39,6 +39,7 @@
 #include "emote_panel/_emote_panel.dme"
 #include "ert/_ert.dme"
 #include "examine_panel/_examine_panel.dme"
+#include "example/_example.dme"
 #include "fines_pro/_fines_pro.dme"
 #include "food_and_drinks/_food_and_drinks.dme"
 #include "galactic_map/_galactic_map.dme"
@@ -97,3 +98,6 @@
 #include "weapon/_weapon.dme"
 #include "world_topics/_world_topics.dme"
 // --- MODULES END --- //
+
+// Must stay last: undefines unit test macros restored by `_platform/unit_tests/defines.dm`.
+#include "_platform/unit_tests/undefs.dm"
