@@ -1,6 +1,4 @@
 /datum/modpack/example
 	name = "Example modpack"
-	desc = "Эталонный шаблон нового модпака."
-	author = "furior"
-	dependencies = list()
-	can_disable = TRUE
+	desc = "Живой эталонный plug-and-play модпак (сигналы, компоненты, локальные дефайны и модульные юнит-тесты)."
+	author = "BandaStation"
