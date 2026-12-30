@@ -1,0 +1,1 @@
+#define HUMAN_LIMBS_COUNT 2

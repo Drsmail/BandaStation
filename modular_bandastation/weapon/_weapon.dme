@@ -1,5 +1,15 @@
 #include "_weapon.dm"
 
+#include "code/defines/calibers.dm"
+#include "code/defines/combat.dm"
+#include "code/defines/is_helpers.dm"
+
+// MARK: Components
+#include "code/components/backstab.dm"
+#include "code/components/ckey_and_role_locked_pickup.dm"
+#include "code/components/rip_and_tear_item.dm"
+#include "code/components/stamina_cost_per_hit.dm"
+
 // MARK: Melee
 #include "code/melee/baton.dm"
 #include "code/melee/sledgehammer.dm"

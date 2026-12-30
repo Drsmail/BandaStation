@@ -1,5 +1,8 @@
 #include "_objects.dm"
 
+#include "code/defines/colors.dm"
+#include "code/defines/combat.dm"
+
 #include "code/effects/decal.dm"
 #include "code/effects/landmark.dm"
 #include "code/effects/spawners.dm"

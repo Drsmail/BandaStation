@@ -1,3 +1,5 @@
+#define COLOR_FINE_NOTICE "#ffd6e4"
+
 /obj/item/paper/fine_notice
 	name = "fine notice"
 	desc = "Письмо счастья! Счастье поступит на счёт СБ после оплаты."
@@ -47,3 +49,5 @@
 			if(user.put_in_hand(notice, hand_index))
 				break
 	return TRUE
+
+#undef COLOR_FINE_NOTICE

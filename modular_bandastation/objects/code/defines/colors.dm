@@ -9,5 +9,3 @@
 #define COLOR_EBONITE "#363649"
 #define COLOR_PINK_IVORY "#D78575"
 #define COLOR_GUAIACUM "#5C6250"
-
-#define COLOR_FINE_NOTICE "#ffd6e4"
