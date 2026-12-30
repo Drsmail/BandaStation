@@ -1,0 +1,4 @@
+name = "Loadout"
+description = "Добавляет новые вещи в loadout и изменяет уже существующие."
+author = "larentoun, Chorden"
+legacy = true

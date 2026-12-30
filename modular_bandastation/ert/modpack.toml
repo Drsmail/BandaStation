@@ -1,0 +1,4 @@
+name = "ERT менеджер"
+description = "Менеджер для ЕРТ."
+author = "Ros_Sample"
+legacy = true

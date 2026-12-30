@@ -1,0 +1,4 @@
+name = "Database220"
+description = "Поддержка дополнительных таблиц для базы данных"
+author = "larentoun, furior"
+legacy = true

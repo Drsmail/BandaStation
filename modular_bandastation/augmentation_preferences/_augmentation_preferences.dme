@@ -1,4 +1,4 @@
-#include "_augmentation_preferences.dm"
+#include "modpack.generated.dm"
 
 #include "code/body_modifications/_body_modifications_datum.dm"
 #include "code/body_modifications/implants.dm"

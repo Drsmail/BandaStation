@@ -1,0 +1,4 @@
+name = "Movespeed Limit"
+description = "Добавляет механику спотыкания от слишком быстрого бега."
+author = "Petya"
+legacy = true

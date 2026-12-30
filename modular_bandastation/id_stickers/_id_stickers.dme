@@ -1,4 +1,4 @@
-#include "_id_stickers.dm"
+#include "modpack.generated.dm"
 
 #include "code/_grayscale.dm"
 #include "code/base.dm"

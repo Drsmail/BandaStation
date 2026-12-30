@@ -1,0 +1,4 @@
+name = "Chat Emote Panel"
+description = "Панель кастомных эмоций прямо в чате."
+author = "Mira"
+legacy = true

@@ -1,0 +1,4 @@
+name = "ССД индикатор"
+description = "Добавляет оверлей над игроками, показывающий о том вышел игрок из игры или нет."
+author = "NovaSector, Chorden"
+legacy = true

@@ -1,3 +1,3 @@
-#include "_orderables.dm"
+#include "modpack.generated.dm"
 
 #include "code/orderables.dm"

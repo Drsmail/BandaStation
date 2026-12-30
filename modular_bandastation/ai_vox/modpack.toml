@@ -1,0 +1,4 @@
+name = "Вокс ИИ"
+description = "Портирует Воксы ИИ с Новы/Скайрата."
+author = "Lotus"
+legacy = true

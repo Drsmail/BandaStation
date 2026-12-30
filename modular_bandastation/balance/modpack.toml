@@ -1,0 +1,4 @@
+name = "Изменение баланса"
+description = "Любые изменения баланса идут сюда"
+author = "larentoun"
+legacy = true

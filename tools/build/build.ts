@@ -8,6 +8,7 @@
  */
 
 import fs from 'node:fs';
+import path from 'node:path';
 import Bun from 'bun';
 import Juke from './juke/index.js';
 import { bun } from './lib/bun';
@@ -44,13 +45,13 @@ function getCutterPath() {
 
 const cutter_path = getCutterPath();
 
-const define_params_file = 'data/last_define_params.json'
+const define_params_file = 'data/last_define_params.json';
 
 // Have compilation defines changed since last build?
 async function defineParametersChanged(defines: string[]): Promise<boolean> {
   const defines_string = JSON.stringify(defines);
   const params_file = Bun.file(define_params_file);
-  if(!await params_file.exists()) {
+  if (!(await params_file.exists())) {
     await params_file.write(defines_string);
     return true;
   }
@@ -117,6 +118,8 @@ export const CutterTarget = new Juke.Target({
 });
 
 // BANDASTATION EDIT START: merge split ru_names.toml fragments before compiling DM
+const python = process.platform === 'win32' ? 'tools/bootstrap/python.bat' : 'python3';
+
 export const RuNamesMergeTarget = new Juke.Target({
   inputs: [
     'tools/translations/ru_names_header.toml',
@@ -125,7 +128,6 @@ export const RuNamesMergeTarget = new Juke.Target({
   ],
   outputs: ['modular_bandastation/translations/public/ru_names.toml'],
   executes: async () => {
-    const python = process.platform === 'win32' ? 'tools/bootstrap/python.bat' : 'python3';
     await Juke.exec(python, [
       'tools/translations/merge_ru_names.py',
       'tools/translations/ru_names_header.toml',
@@ -135,6 +137,16 @@ export const RuNamesMergeTarget = new Juke.Target({
   },
 });
 // BANDASTATION EDIT END
+
+// BANDASTATION ADDITION START - prepare fork sources for all DM builds
+export const DmSourcesTarget = new Juke.Target({
+  // The two generators share a Python bootstrap cache on Windows.
+  dependsOn: [RuNamesMergeTarget],
+  executes: async () => {
+    await Juke.exec(python, ['tools/modpacks/generate.py']);
+  },
+});
+// BANDASTATION ADDITION END
 
 export const IconCutterTarget = new Juke.Target({
   parameters: [ForceRecutParameter],
@@ -195,11 +207,9 @@ export const DmMapsIncludeTarget = new Juke.Target({
 });
 
 export const BehaviorTreeCompilerTarget = new Juke.Target({
-  inputs: [
-    'code/**/*.bt.json',
-    'code/__DEFINES/**/*.dm',
-    'tools/build_bt.py',
-  ],
+  // BANDASTATION ADDITION - Windows bootstrap processes share last-command.log.
+  dependsOn: process.platform === 'win32' ? [DmSourcesTarget] : [],
+  inputs: ['code/**/*.bt.json', 'code/__DEFINES/**/*.dm', 'tools/build_bt.py'],
   outputs: () => {
     return Juke.glob('code/**/*.bt.json').map((file) => {
       const rel = file.replace(/\.bt\.json$/, '');
@@ -212,6 +222,128 @@ export const BehaviorTreeCompilerTarget = new Juke.Target({
   },
 });
 
+export const NavmapBakeTarget = new Juke.Target({
+  executes: async () => {
+    const suffix = process.platform == 'win32' ? '.bat' : '';
+    await Juke.exec(`tools/bootstrap/python${suffix}`, [
+      'tools/build_navmaps.py',
+    ]);
+  },
+});
+
+export const NavmapBakeCheckTarget = new Juke.Target({
+  executes: async () => {
+    const suffix = process.platform == 'win32' ? '.bat' : '';
+    await Juke.exec(`tools/bootstrap/python${suffix}`, [
+      'tools/build_navmaps.py',
+      '--check',
+    ]);
+  },
+});
+
+export const NavmapBakeCompileTarget = new Juke.Target({
+  parameters: [DmVersionParameter, WarningParameter, NoWarningParameter],
+  dependsOn: [DmSourcesTarget, BehaviorTreeCompilerTarget, IconCutterTarget], // BANDASTATION EDIT - generate modpacks before navmap compilation
+  inputs: [
+    'tools/build/build.ts',
+    '_maps/map_files/generic/**',
+    'maps/**/*.dm',
+    'code/**',
+    'html/**',
+    'icons/**',
+    'interface/**',
+    'modular_bandastation/**', // BANDASTATION ADDITION - rebuild navmaps when modpack sources change
+    'sound/**',
+    'tgui/public/tgui.html',
+    `${DME_NAME}.dme`,
+    NamedVersionFile,
+  ],
+  outputs: [`${DME_NAME}.navmap.dmb`, `${DME_NAME}.navmap.rsc`],
+  executes: async ({ get }) => {
+    const navmapDme = `${DME_NAME}.navmap.dme`;
+    fs.copyFileSync(`${DME_NAME}.dme`, navmapDme);
+    try {
+      await DreamMaker(navmapDme, {
+        defines: ['CBT', 'NAVMAP_BAKE_GENERATION', 'NAVMAP_BAKE_RAW_OUTPUT'],
+        warningsAsErrors: get(WarningParameter).includes('error'),
+        ignoreWarningCodes: get(NoWarningParameter),
+        namedDmVersion: get(DmVersionParameter),
+      });
+    } finally {
+      fs.rmSync(navmapDme, { force: true });
+    }
+  },
+});
+
+const NavmapMapConfigParameter = new Juke.Parameter({
+  type: 'string',
+  name: 'map-config',
+});
+
+export const NavmapBakeRunTarget = new Juke.Target({
+  dependsOn: [NavmapBakeCompileTarget],
+  parameters: [NavmapMapConfigParameter, DmVersionParameter],
+  executes: async ({ get }) => {
+    const mapConfig = get(NavmapMapConfigParameter);
+    if (!mapConfig) {
+      throw new Juke.ExitCode(1);
+    }
+    const outputPath = `build/navmaps/${path.basename(mapConfig, '.json')}.raw.json`;
+    const params = [
+      `navmap-bake-map-config=${mapConfig}`,
+      `navmap-bake-source-config=${mapConfig}`,
+      'log-directory=tmp/navmap-bake-logs',
+    ].join('&');
+    // text2file appends, so clear the previous output and success marker.
+    fs.mkdirSync('build/navmaps', { recursive: true });
+    fs.rmSync(outputPath, { force: true });
+    const cleanRunPath = 'data/logs/tmp/navmap-bake-logs/clean_run.lk';
+    fs.rmSync(cleanRunPath, { force: true });
+    const startedAt = Date.now();
+    try {
+      await DreamDaemon(
+        {
+          dmbFile: `${DME_NAME}.navmap.dmb`,
+          namedDmVersion: get(DmVersionParameter),
+        },
+        '-close',
+        '-trusted',
+        '-verbose',
+        '-params',
+        params,
+      );
+    } catch (error) {
+      if (!(error instanceof Juke.ExitCode)) {
+        throw error;
+      }
+
+      try {
+        const outputStats = fs.statSync(outputPath);
+        const cleanRunStats = fs.statSync(cleanRunPath);
+        const generated = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
+        const cleanRun = fs.readFileSync(cleanRunPath, 'utf8').trimEnd();
+        if (
+          outputStats.mtimeMs < startedAt ||
+          cleanRunStats.mtimeMs < startedAt ||
+          !cleanRun.endsWith('Success!') ||
+          generated.format_version !== 1 ||
+          generated.map_config !== mapConfig ||
+          !Array.isArray(generated.layers) ||
+          generated.layers.length === 0
+        ) {
+          throw error;
+        }
+      } catch {
+        throw error;
+      }
+
+      Juke.logger.info(
+        `DreamDaemon exited with code ${error.code} after writing a valid bake and clean-run marker; accepting the output.`,
+      );
+    }
+  },
+});
+
 export const DmTarget = new Juke.Target({
   parameters: [
     DefineParameter,
@@ -221,7 +353,7 @@ export const DmTarget = new Juke.Target({
     SkipIconCutter,
   ],
   dependsOn: ({ get }) => [
-    RuNamesMergeTarget, // BANDASTATION EDIT: Merge ru_names
+    DmSourcesTarget, // BANDASTATION EDIT - generate modpacks and merge ru_names
     get(DefineParameter).includes('ALL_TEMPLATES') && DmMapsIncludeTarget,
     !get(SkipIconCutter) && IconCutterTarget,
     BehaviorTreeCompilerTarget,
@@ -240,7 +372,10 @@ export const DmTarget = new Juke.Target({
     NamedVersionFile,
   ],
   outputs: async ({ get }) => {
-    if (get(DmVersionParameter) || await defineParametersChanged(get(DefineParameter))) {
+    if (
+      get(DmVersionParameter) ||
+      (await defineParametersChanged(get(DefineParameter)))
+    ) {
       // Always rebuild when a dm version is provided or CLI defines have changed from last run
       return [];
     }
@@ -264,7 +399,7 @@ export const DmTestTarget = new Juke.Target({
     NoWarningParameter,
   ],
   dependsOn: ({ get }) => [
-    RuNamesMergeTarget, // BANDASTATION EDIT: Merge ru_names
+    DmSourcesTarget, // BANDASTATION EDIT - generate modpacks and merge ru_names
     get(DefineParameter).includes('ALL_MAPS') && DmMapsIncludeTarget,
     IconCutterTarget,
   ],
@@ -308,7 +443,7 @@ export const AutowikiTarget = new Juke.Target({
     NoWarningParameter,
   ],
   dependsOn: ({ get }) => [
-    RuNamesMergeTarget, // BANDASTATION EDIT: Merge ru_names
+    DmSourcesTarget, // BANDASTATION EDIT - generate modpacks and merge ru_names
     get(DefineParameter).includes('ALL_TEMPLATES') && DmMapsIncludeTarget,
     IconCutterTarget,
   ],
@@ -483,7 +618,7 @@ export const CleanAllTarget = new Juke.Target({
 });
 
 export const TgsTarget = new Juke.Target({
-  dependsOn: [RuNamesMergeTarget, TguiTarget, TgFontTarget], // BANDASTATION EDIT: Merge ru_names
+  dependsOn: [DmSourcesTarget, TguiTarget, TgFontTarget], // BANDASTATION EDIT - generate modpacks and merge ru_names
   executes: async () => {
     Juke.logger.info('Prepending TGS define');
     prependDefines('TGS');

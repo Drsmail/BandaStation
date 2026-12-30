@@ -1,0 +1,4 @@
+name = "Nanomap"
+description = "Добавляет Nanomap в игру"
+author = "larentoun"
+legacy = true

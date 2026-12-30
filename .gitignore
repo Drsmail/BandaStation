@@ -259,3 +259,8 @@ rust_g64.dll
 
 # BANDASTATION MOD: ru_names.toml generated at compile time
 /modular_bandastation/translations/public/ru_names.toml
+
+# BANDASTATION ADDITION - generated modpack includes and root descriptors
+/modular_bandastation/modular_bandastation.dme
+/modular_bandastation/modpack_flags.dme
+/modular_bandastation/*/modpack.generated.dm

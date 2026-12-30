@@ -1,0 +1,4 @@
+name = "Preferences overrides"
+description = "Изменяет preferences.dm под нужды проекта."
+author = "hardexz, gaxeer"
+legacy = true

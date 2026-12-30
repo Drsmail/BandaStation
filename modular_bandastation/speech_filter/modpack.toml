@@ -1,0 +1,4 @@
+name = "Фильтр речи"
+description = "Фильтрация речи игроков."
+author = "gaxeer"
+legacy = true

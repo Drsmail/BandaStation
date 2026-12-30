@@ -1,4 +1,4 @@
-#include "_job_restrictions.dm"
+#include "modpack.generated.dm"
 
 #include "code/config.dm"
 #include "code/xenobureaucracy_trait.dm"

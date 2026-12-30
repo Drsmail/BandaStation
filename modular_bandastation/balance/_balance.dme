@@ -1,4 +1,4 @@
-#include "_balance.dm"
+#include "modpack.generated.dm"
 
 #include "code/~defines.dm"
 

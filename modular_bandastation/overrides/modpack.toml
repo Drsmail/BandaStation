@@ -1,0 +1,4 @@
+name = "Overrides"
+description = "Убираем то, что нам не нужно."
+author = "dj-34"
+legacy = true

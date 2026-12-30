@@ -1,4 +1,4 @@
-#include "_shuttles.dm"
+#include "modpack.generated.dm"
 
 #include "code/areas.dm"
 #include "code/dockers.dm"

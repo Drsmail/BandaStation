@@ -1,0 +1,4 @@
+name = "Запрос на смену законов ИИ"
+description = "Добавляет ИИ верб \"Request Law Change\" для запроса смены законов у Центрального командования"
+author = "mcbalaam"
+legacy = true

@@ -1,4 +1,4 @@
-#include "_aesthetics.dm"
+#include "modpack.generated.dm"
 #include "airalarm/code/airalarm.dm"
 #include "airlocks/code/airlock.dm"
 #include "airlocks/code/airlock_assembly_types.dm"

@@ -1,4 +1,4 @@
-#include "_chat.dm"
+#include "modpack.generated.dm"
 
 #include "code/badges.dm"
 #include "code/chat_preferences.dm"

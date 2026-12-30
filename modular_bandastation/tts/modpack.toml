@@ -1,0 +1,4 @@
+name = "Text-To-Speech"
+description = "2д космонавтики говорят вслух."
+author = "furior"
+legacy = true

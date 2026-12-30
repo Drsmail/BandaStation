@@ -1,4 +1,4 @@
-#include "_antag_operations.dm"
+#include "modpack.generated.dm"
 
 #include "code/antag_operation.dm"
 #include "code/document_exchange.dm"

@@ -1,4 +1,4 @@
-#include "_weapon.dm"
+#include "modpack.generated.dm"
 
 #include "code/defines/calibers.dm"
 #include "code/defines/combat.dm"
