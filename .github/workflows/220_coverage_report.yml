@@ -17,7 +17,11 @@ jobs:
             code
             modular_bandastation
             tools/ci/220_code_coverage
+            tools/modpacks
             tgstation.dme
+
+      - name: Generate modpack includes for the coverage index
+        run: python3 tools/modpacks/generate.py
 
       - name: Download coverage data
         uses: actions/download-artifact@v8

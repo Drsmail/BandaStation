@@ -1,4 +1,4 @@
-#include "_mapping.dm"
+#include "modpack.generated.dm"
 
 #include "code\landmarks.dm"
 #include "code\layers.dm"

@@ -1,4 +1,4 @@
-#include "_cryosleep.dm"
+#include "modpack.generated.dm"
 
 #include "code/admin.dm"
 #include "code/ai.dm"

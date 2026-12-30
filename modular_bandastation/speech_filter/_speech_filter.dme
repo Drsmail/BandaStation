@@ -1,4 +1,4 @@
-#include "_speech_filter.dm"
+#include "modpack.generated.dm"
 
 #include "code/configuration.dm"
 #include "code/mob.dm"

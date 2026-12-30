@@ -1,4 +1,4 @@
-#include "_examine_panel.dm"
+#include "modpack.generated.dm"
 
 #include "code/_examine_panel_defines.dm"
 #include "code/examine_panel_component.dm"

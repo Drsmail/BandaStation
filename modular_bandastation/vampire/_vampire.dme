@@ -1,4 +1,4 @@
-#include "_vampire.dm"
+#include "modpack.generated.dm"
 
 #include "code/_defines.dm"
 #include "code/ancient_vampire_outfit.dm"

@@ -1,0 +1,4 @@
+name = "TGUI Who"
+description = "Интерфейс который показывает кто на сервере и ваш пинг."
+author = "Aylong"
+legacy = true

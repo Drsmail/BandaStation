@@ -202,7 +202,16 @@
 			"label": "Build All (map testing)"
 		},
 		{
+			"label": "modpacks: generate",
+			"type": "shell",
+			"command": "python3",
+			"windows": { "command": "tools/bootstrap/python.bat" },
+			"args": ["tools/modpacks/generate.py"],
+			"problemMatcher": []
+		},
+		{
 			"type": "dreammaker",
+			"dependsOn": "modpacks: generate",
 			"dme": "tgstation.dme",
 			"problemMatcher": ["$dreammaker"],
 			"group": "build",
@@ -211,6 +220,7 @@
 		{
 			"command": "${command:dreammaker.reparse}",
 			"group": "build",
+			"dependsOn": "modpacks: generate",
 			"label": "dm: reparse"
 		},
 		{

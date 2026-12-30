@@ -1,4 +1,4 @@
-#include "_prime_only.dm"
+#include "modpack.generated.dm"
 
 #include "code/apex_outfit.dm"
 #include "code/fishing_portal_generator.dm"

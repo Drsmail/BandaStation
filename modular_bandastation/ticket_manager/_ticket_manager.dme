@@ -1,4 +1,4 @@
-#include "_ticket_manager.dm"
+#include "modpack.generated.dm"
 
 #include "code/__DEFINES/_defines.dm"
 #include "code/helpers.dm"

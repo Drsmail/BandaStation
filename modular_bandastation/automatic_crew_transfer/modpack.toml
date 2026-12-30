@@ -1,0 +1,4 @@
+name = "Automatic Crew Transfer"
+description = "Добавляет автоматическое голосование за завершение раунда посредством вызова шаттла."
+author = "gaxeer"
+legacy = true

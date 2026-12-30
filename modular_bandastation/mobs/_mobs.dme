@@ -1,4 +1,4 @@
-#include "_mobs.dm"
+#include "modpack.generated.dm"
 
 #include "code/mobs_resting.dm"
 #include "code/ai_controller.dm"

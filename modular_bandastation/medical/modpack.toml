@@ -1,0 +1,5 @@
+name = "Medical Extension"
+description = "Расширение медицинской системы"
+author = "Svotin"
+dependencies = ["tts"]
+legacy = true

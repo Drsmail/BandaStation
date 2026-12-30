@@ -118,6 +118,8 @@ export const CutterTarget = new Juke.Target({
 });
 
 // BANDASTATION EDIT START: merge split ru_names.toml fragments before compiling DM
+const python = process.platform === 'win32' ? 'tools/bootstrap/python.bat' : 'python3';
+
 export const RuNamesMergeTarget = new Juke.Target({
   inputs: [
     'tools/translations/ru_names_header.toml',
@@ -126,7 +128,6 @@ export const RuNamesMergeTarget = new Juke.Target({
   ],
   outputs: ['modular_bandastation/translations/public/ru_names.toml'],
   executes: async () => {
-    const python = process.platform === 'win32' ? 'tools/bootstrap/python.bat' : 'python3';
     await Juke.exec(python, [
       'tools/translations/merge_ru_names.py',
       'tools/translations/ru_names_header.toml',
@@ -136,6 +137,16 @@ export const RuNamesMergeTarget = new Juke.Target({
   },
 });
 // BANDASTATION EDIT END
+
+// BANDASTATION ADDITION START - prepare fork sources for all DM builds
+export const DmSourcesTarget = new Juke.Target({
+  // The two generators share a Python bootstrap cache on Windows.
+  dependsOn: [RuNamesMergeTarget],
+  executes: async () => {
+    await Juke.exec(python, ['tools/modpacks/generate.py']);
+  },
+});
+// BANDASTATION ADDITION END
 
 export const IconCutterTarget = new Juke.Target({
   parameters: [ForceRecutParameter],
@@ -196,6 +207,8 @@ export const DmMapsIncludeTarget = new Juke.Target({
 });
 
 export const BehaviorTreeCompilerTarget = new Juke.Target({
+  // BANDASTATION ADDITION - Windows bootstrap processes share last-command.log.
+  dependsOn: process.platform === 'win32' ? [DmSourcesTarget] : [],
   inputs: ['code/**/*.bt.json', 'code/__DEFINES/**/*.dm', 'tools/build_bt.py'],
   outputs: () => {
     return Juke.glob('code/**/*.bt.json').map((file) => {
@@ -230,7 +243,7 @@ export const NavmapBakeCheckTarget = new Juke.Target({
 
 export const NavmapBakeCompileTarget = new Juke.Target({
   parameters: [DmVersionParameter, WarningParameter, NoWarningParameter],
-  dependsOn: [BehaviorTreeCompilerTarget, IconCutterTarget],
+  dependsOn: [DmSourcesTarget, BehaviorTreeCompilerTarget, IconCutterTarget], // BANDASTATION EDIT - generate modpacks before navmap compilation
   inputs: [
     'tools/build/build.ts',
     '_maps/map_files/generic/**',
@@ -239,6 +252,7 @@ export const NavmapBakeCompileTarget = new Juke.Target({
     'html/**',
     'icons/**',
     'interface/**',
+    'modular_bandastation/**', // BANDASTATION ADDITION - rebuild navmaps when modpack sources change
     'sound/**',
     'tgui/public/tgui.html',
     `${DME_NAME}.dme`,
@@ -339,7 +353,7 @@ export const DmTarget = new Juke.Target({
     SkipIconCutter,
   ],
   dependsOn: ({ get }) => [
-    RuNamesMergeTarget, // BANDASTATION EDIT: Merge ru_names
+    DmSourcesTarget, // BANDASTATION EDIT - generate modpacks and merge ru_names
     get(DefineParameter).includes('ALL_TEMPLATES') && DmMapsIncludeTarget,
     !get(SkipIconCutter) && IconCutterTarget,
     BehaviorTreeCompilerTarget,
@@ -385,7 +399,7 @@ export const DmTestTarget = new Juke.Target({
     NoWarningParameter,
   ],
   dependsOn: ({ get }) => [
-    RuNamesMergeTarget, // BANDASTATION EDIT: Merge ru_names
+    DmSourcesTarget, // BANDASTATION EDIT - generate modpacks and merge ru_names
     get(DefineParameter).includes('ALL_MAPS') && DmMapsIncludeTarget,
     IconCutterTarget,
   ],
@@ -429,7 +443,7 @@ export const AutowikiTarget = new Juke.Target({
     NoWarningParameter,
   ],
   dependsOn: ({ get }) => [
-    RuNamesMergeTarget, // BANDASTATION EDIT: Merge ru_names
+    DmSourcesTarget, // BANDASTATION EDIT - generate modpacks and merge ru_names
     get(DefineParameter).includes('ALL_TEMPLATES') && DmMapsIncludeTarget,
     IconCutterTarget,
   ],
@@ -604,7 +618,7 @@ export const CleanAllTarget = new Juke.Target({
 });
 
 export const TgsTarget = new Juke.Target({
-  dependsOn: [RuNamesMergeTarget, TguiTarget, TgFontTarget], // BANDASTATION EDIT: Merge ru_names
+  dependsOn: [DmSourcesTarget, TguiTarget, TgFontTarget], // BANDASTATION EDIT - generate modpacks and merge ru_names
   executes: async () => {
     Juke.logger.info('Prepending TGS define');
     prependDefines('TGS');

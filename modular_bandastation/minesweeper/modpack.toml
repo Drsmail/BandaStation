@@ -1,0 +1,4 @@
+name = "Minesweeper"
+description = "Добавляет сапер"
+author = "ROdenFL"
+legacy = true

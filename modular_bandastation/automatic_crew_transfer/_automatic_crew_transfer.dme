@@ -1,4 +1,4 @@
-#include "_automatic_crew_transfer.dm"
+#include "modpack.generated.dm"
 
 #include "code/crew_tranfer_vote.dm"
 #include "code/automatic_transfer_subsystem.dm"

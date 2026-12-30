@@ -1,0 +1,4 @@
+name = "Список контрабанды"
+description = "Добавляет различные предметы в список контрабанды."
+author = "Hailfriend"
+legacy = true

@@ -1,0 +1,4 @@
+name = "Automapper"
+description = "Модульный автомаппинг."
+author = "Skyrat"
+legacy = true

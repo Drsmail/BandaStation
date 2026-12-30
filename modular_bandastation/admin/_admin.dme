@@ -1,4 +1,4 @@
-#include "_admin.dm"
+#include "modpack.generated.dm"
 
 #include "code/admin_helpers.dm"
 #include "code/admin_secrets.dm"

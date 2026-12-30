@@ -1,4 +1,4 @@
-#include "_contraband.dm"
+#include "modpack.generated.dm"
 
 #include "code/mod_types.dm"
 #include "code/energy.dm"

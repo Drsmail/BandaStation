@@ -1,0 +1,4 @@
+name = "Title Screen"
+description = "Делает лобби браузерным, а не объектом в мире игры."
+author = "Aylong"
+legacy = true

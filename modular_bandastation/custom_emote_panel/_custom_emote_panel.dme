@@ -1,4 +1,4 @@
-#include "_custom_emote_panel.dm"
+#include "modpack.generated.dm"
 
 #include "code/_defines.dm"
 

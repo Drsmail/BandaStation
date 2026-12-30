@@ -1,0 +1,4 @@
+name = "Datums"
+description = "Дополнительные датумы BandaStation."
+author = "BandaStation"
+legacy = true

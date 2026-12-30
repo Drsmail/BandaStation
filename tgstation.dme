@@ -6,6 +6,9 @@
 #include "code\genesis_call.dme"
 // Again, DO NOT MOVE IT OR ALLOW ANY OTHER #include TO PRECEDE THE ONE ABOVE.
 
+// BANDASTATION ADDITION - propagate disabled modpacks before upstream integrations
+#include "modular_bandastation\modpack_flags.dme"
+
 // BEGIN_INTERNALS
 // END_INTERNALS
 

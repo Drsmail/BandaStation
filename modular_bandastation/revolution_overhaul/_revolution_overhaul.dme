@@ -1,4 +1,4 @@
-#include "_revolution_overhaul.dm"
+#include "modpack.generated.dm"
 
 #include "code/_defines.dm"
 

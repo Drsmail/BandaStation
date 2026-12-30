@@ -68,6 +68,9 @@ jobs:
           bash tools/ci/install_ripgrep.sh
           tools/bootstrap/python -c ''
 
+      - name: Generate modpacks
+        run: tools/bootstrap/python tools/modpacks/generate.py
+
       # Actually run the checks
       - name: Ensure genesis_call.dme is unchanged
         if: ${{ !cancelled() }}

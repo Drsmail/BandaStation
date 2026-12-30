@@ -1,0 +1,4 @@
+name = "Добавляет новые методы коммуникации."
+description = "Добавляет шепот и LOOC."
+author = "larentoun"
+legacy = true

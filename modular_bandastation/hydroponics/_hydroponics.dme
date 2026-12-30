@@ -1,4 +1,4 @@
-#include "_hydroponics.dm"
+#include "modpack.generated.dm"
 
 #include "code/biogenerator_designs.dm"
 #include "grown/skrell_seeds.dm"

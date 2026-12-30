@@ -1,4 +1,4 @@
-#include "_example.dm"
+#include "modpack.generated.dm"
 
 #include "code/_defines.dm"
 #include "code/example.dm"

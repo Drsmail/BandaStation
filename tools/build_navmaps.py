@@ -51,11 +51,11 @@ def changed_station_configs(configs: list[tuple[str, Path]], base: str) -> list[
     ).decode("utf-8").split("\0"))
     shared_files = {"dependencies.sh", "tools/build_navmaps.py", ".github/workflows/check_navmap_bakes.yml"}
     shared_directories = (
-        "tools/build/", "tools/bootstrap/", "_maps/map_files/generic/",
+        "tools/build/", "tools/bootstrap/", "tools/modpacks/", "_maps/map_files/generic/",
         ".github/actions/configure_byond_version/", ".github/actions/restore_or_install_byond/",
         ".github/actions/setup_bun/",
     )
-    if any(path.endswith((".dm", ".dme")) or path in shared_files or path.startswith(shared_directories) for path in changed):
+    if any(path.endswith((".dm", ".dme", "/modpack.toml")) or path in shared_files or path.startswith(shared_directories) for path in changed):
         return configs
     selected = []
     for name, config_path in configs:

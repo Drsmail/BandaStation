@@ -35,7 +35,9 @@ Implement new BandaStation features in a modpack under `modular_bandastation/`. 
 - **Extend a return value:** capture the parent result with `. = ..()` and modify it according to its contract.
 - **Act at a specific point inside an upstream proc:** add a narrow hook in upstream and keep the implementation and state in the modpack.
 
-Make sure every new `.dm` file is reachable through the `#include` chain from its modpack through `modular_bandastation/modular_bandastation.dme` to `tgstation.dme`, otherwise it will not compile. Use [`example`](modular_bandastation/example) as a template and [`job_restrictions`](modular_bandastation/job_restrictions) as a compiled reference for the include chain and parent lifecycle calls.
+Each modpack has a required `modpack.toml` and a hand-written `_<id>.dme`. Include `modpack.generated.dm` and the package's own DM files there. Guard test includes with `#if defined(UNIT_TESTS) || defined(SPACEMAN_DMM)`. Review local includes manually. See [the modpack guide](modular_bandastation/README.md) and [example](modular_bandastation/example).
+
+CBT generates the descriptors, `modpack_flags.dme` and `modular_bandastation.dme` from TOML. Before running DM tools directly, run `python3 tools/modpacks/generate.py`. Keep generated files out of Git.
 
 ### Modular overrides and extensions
 

@@ -1,4 +1,4 @@
-#include "_medical.dm"
+#include "modpack.generated.dm"
 
 // https://github.com/tgstation/tgstation/pull/93697
 #include "code/surgery/vocal_cords.dm"

@@ -1,0 +1,3 @@
+name = "Example modpack"
+description = "Живой эталонный plug-and-play модпак (сигналы, компоненты, локальные дефайны и модульные юнит-тесты)."
+author = "BandaStation"

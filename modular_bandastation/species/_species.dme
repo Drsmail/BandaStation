@@ -1,4 +1,4 @@
-#include "_species.dm"
+#include "modpack.generated.dm"
 
 #include "code/defines/emote_defines.dm"
 #include "code/defines/mob_defines.dm"

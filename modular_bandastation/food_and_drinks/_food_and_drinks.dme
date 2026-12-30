@@ -1,4 +1,4 @@
-#include "_food_and_drinks.dm"
+#include "modpack.generated.dm"
 
 #include "food/skrell.dm"
 #include "recipes/drinks/drinks.dm"
